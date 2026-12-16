@@ -1,0 +1,10 @@
+{
+	"id": "pdf-cards",
+	"name": "PDF Cards",
+	"version": "0.7.0",
+	"minAppVersion": "1.8.0",
+	"description": "Turn PDF++ text and rectangle excerpts into note cards, then send selected cards into Excalidraw mind maps.",
+	"author": "HaleCapra",
+	"authorUrl": "https://github.com/HaleCapra",
+	"isDesktopOnly": false
+}
