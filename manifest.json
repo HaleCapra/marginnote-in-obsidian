@@ -1,9 +1,9 @@
 {
 	"id": "pdf-cards",
-	"name": "MarginNote Cards",
-	"version": "0.8.0",
+	"name": "MarginNote Studio",
+	"version": "0.8.1",
 	"minAppVersion": "1.8.7",
-	"description": "Turn PDF++ text and rectangle excerpts into note cards, handwrite on PDF pages with an embedded Inkstone engine, and send cards into Excalidraw mind maps.",
+	"description": "A MarginNote-style PDF study workflow for Obsidian: turn PDF++ text and rectangle excerpts into note cards, handwrite on pages, and send cards into Excalidraw mind maps.",
 	"author": "HaleCapra",
 	"authorUrl": "https://github.com/HaleCapra",
 	"isDesktopOnly": false

@@ -1,12 +1,12 @@
-# MarginNote Cards
+# MarginNote Studio
 
-A small Obsidian plugin for a MarginNote-style reading loop where the PDF itself is never modified: **PDF++ excerpts become note cards**, you can **handwrite on the page**, and the cards you pick go into **Excalidraw mind maps**.
+A small Obsidian plugin for a MarginNote-style study workflow where the PDF itself is never modified: **PDF++ excerpts become note cards**, you can **handwrite on the page**, and the cards you pick go into **Excalidraw mind maps**.
 
 Every excerpt you make with **PDF++** — highlighted text, or a dashed rectangle around a figure — automatically becomes a card note. Each card is one small note: title, tags, group, annotation, colour, and a link back to the exact place in the PDF. A card table (Obsidian **Bases**) manages them. Tick 「送脑图」 on a card, then run the command in an Excalidraw canvas to send it there.
 
 The automatic excerpt path never reads the clipboard: it takes the text PDF++ hands over when a copy finishes, so it keeps working on iPad, where clipboard writes are often refused. Only the manual command 「从剪贴板建卡」 reads the clipboard, as a fallback.
 
-> The plugin id is `pdf-cards` and the community directory does not allow the word "Obsidian" in plugin names, so the display name is **MarginNote Cards** rather than "MarginNote in Obsidian". It is an independent project, not affiliated with MarginNote.
+> The plugin id is `pdf-cards` and the community directory does not allow the word "Obsidian" in plugin names, so the display name is **MarginNote Studio** rather than "MarginNote in Obsidian". It is an independent project, not affiliated with MarginNote.
 
 ## Requirements
 
@@ -34,11 +34,11 @@ The plugin interface (commands, menu labels) is in Chinese; the code and this RE
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| 卡片文件夹 `folder` | `MarginNote Cards` | Where card notes and the card table live. |
+| 卡片文件夹 `folder` | `MarginNote Studio` | Where card notes and the card table live. |
 | 书目根目录 `sourceRoot` | *(empty)* | If the PDF is under this folder, the card folder mirrors the PDF's project path. Config file only (no settings-tab field). |
 | 自动建卡 `auto` | on | Create a card whenever PDF++ copies an excerpt. |
 | 标题当文件名 `renameByTitle` | on | Rename a card to `p<page> <title>` after its title is edited. |
-| 手写笔迹文件夹 | `附件/Ink 标注` | Owned by the embedded Inkstone engine (its own settings tab 「MarginNote Cards · 手写」); stored in `<plugin dir>/inkstone-data.json`. |
+| 手写笔迹文件夹 | `附件/Ink 标注` | Owned by the embedded Inkstone engine (its own settings tab 「MarginNote Studio · 手写」); stored in `<plugin dir>/inkstone-data.json`. |
 
 ## Install
 
@@ -56,14 +56,14 @@ MIT. Card notes are plain Markdown; nothing is locked in. The bundled Inkstone P
 
 # 中文说明
 
-在 Obsidian 里做 MarginNote 式的 PDF 阅读，PDF 原件不改：用 PDF++ 选字或框选，自动变成一张卡片笔记；可以直接在 PDF 页上手写；卡片用数据库（Bases）管理，勾上「送脑图」就能送进 Excalidraw 画布。
+在 Obsidian 里做 MarginNote 式的 PDF 学习工作流，PDF 原件不改：用 PDF++ 选字或框选，自动变成一张卡片笔记；可以直接在 PDF 页上手写；卡片用数据库（Bases）管理，勾上「送脑图」就能送进 Excalidraw 画布。
 
 - **必须有** PDF++（摘录、页面高亮、框选）。**送脑图**另需 Excalidraw（可选）。
 - **手写已内置**（内嵌 Inkstone PDF 0.1.5，MIT）。只装这一个插件就够；**不要再同时启用独立的 Inkstone PDF 插件**：它还开着时，内置手写会先不启动（两个引擎挂同一个 PDF 会打架）。以前装过的话，设置向导里有「停用 Inkstone PDF」按钮；旧笔迹文件原地保留，照常能读。
 - 第一次启用会自动弹出**设置向导**，逐项检查 PDF++、Excalidraw、手写、卡片文件夹、卡片表，缺的给按钮一键处理。以后在命令「打开设置向导」或插件设置页里再打开。
-- 卡片文件夹默认 `MarginNote Cards`，可在设置里改。
+- 卡片文件夹默认 `MarginNote Studio`，可在设置里改。
 - 不联网、不上报；自动摘录不读剪贴板（只有手动运行「从剪贴板建卡」时才读）。数据都在库里。
 - 界面（命令名、菜单）是中文的。
-- 插件 id 仍是 `pdf-cards`；社区插件目录不允许插件名里带 “Obsidian”，所以显示名是 MarginNote Cards，而不是「MarginNote in Obsidian」。
+- 插件 id 仍是 `pdf-cards`；社区插件目录不允许插件名里带 “Obsidian”，所以显示名是 MarginNote Studio，而不是「MarginNote in Obsidian」。
 
 完整更新记录见 `CHANGELOG.md`。

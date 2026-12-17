@@ -1,18 +1,18 @@
 /*
-MarginNote Cards — an Obsidian plugin (plugin id: pdf-cards).
+MarginNote Studio — an Obsidian plugin (plugin id: pdf-cards).
 Every excerpt you make with PDF++ (selected text or a dashed rectangle) automatically becomes a card note.
 A card is one small note (title, tags, group, annotation, a link back to the PDF); the card table (Obsidian Bases) manages them.
 Tick "送脑图" in the table, then run "把勾选的卡片送进脑图" in an Excalidraw canvas to send them into a mind map.
 Handwriting on PDF pages is built in: an embedded copy of Inkstone PDF 0.1.5 (MIT, by Virkiin, with local patches) is bundled below.
 It never reads the clipboard: it takes the text PDF++ hands over when copying finishes, so it also works on iPad.
-The community directory does not allow "Obsidian" in a plugin name, so the display name is "MarginNote Cards".
+The community directory does not allow "Obsidian" in a plugin name, so the display name is "MarginNote Studio".
 Written by Claude in 2026-12 for HaleCapra; see README and CHANGELOG.
 */
 
 const obsidian = require("obsidian");
 
 const DEFAULT_SETTINGS = {
-  folder: "MarginNote Cards",
+  folder: "MarginNote Studio",
   sourceRoot: "",   // 书在这下面时，卡片文件夹照着书的位置分（项目/书名）；留空 = 只用书所在的文件夹名
   auto: true,
   renameByTitle: true,   // 填了标题后，卡片文件名跟着改成「p页码 标题」
@@ -241,8 +241,12 @@ class PdfCardsPlugin extends obsidian.Plugin {
   async onload() {
     const rawSettings = await this.loadData();
     this.settings = Object.assign({}, DEFAULT_SETTINGS, rawSettings);
-    // 0.7.0 的默认文件夹叫 "PDF Cards"，0.8.0 改名 "MarginNote Cards"。从没改过设置的老用户：旧文件夹在、新的不在，就继续用旧的。
-    if ((!rawSettings || rawSettings.folder === undefined) && this.settings.folder === "MarginNote Cards" && this.app.vault.getAbstractFileByPath("PDF Cards") && !this.app.vault.getAbstractFileByPath("MarginNote Cards")) this.settings.folder = "PDF Cards";
+    // 默认文件夹以前跟着显示名改过：0.7.0 "PDF Cards"，0.8.0 "MarginNote Cards"，0.8.1 起 "MarginNote Studio"。
+    // 从没改过设置的老用户：新默认文件夹不在、旧默认文件夹在，就继续用旧的。
+    if ((!rawSettings || rawSettings.folder === undefined) && this.settings.folder === "MarginNote Studio" && !this.app.vault.getAbstractFileByPath("MarginNote Studio")) {
+      const oldDefault = ["MarginNote Cards", "PDF Cards"].find((d) => this.app.vault.getAbstractFileByPath(d));
+      if (oldDefault) this.settings.folder = oldDefault;
+    }
     this.lastArgs = null;      // PDF++ 最近一次生成复制文字时的原始信息
     this.lastMade = { key: "", at: 0 };
     this.undoHold = new Map();     // 刚用「删除」按钮删掉、还能撤销的卡片：路径 → 到几点为止
@@ -260,7 +264,7 @@ class PdfCardsPlugin extends obsidian.Plugin {
         let clip = "";
         try { clip = await navigator.clipboard.readText(); } catch (e) {}
         const f = await this.createCardFromCopied(clip, null);
-        if (!f) new obsidian.Notice("MarginNote Cards：剪贴板里没有 PDF++ 的选字或框选链接。", 6000);
+        if (!f) new obsidian.Notice("MarginNote Studio：剪贴板里没有 PDF++ 的选字或框选链接。", 6000);
       },
     });
     this.addCommand({
@@ -269,22 +273,22 @@ class PdfCardsPlugin extends obsidian.Plugin {
       callback: async () => {
         this.settings.auto = !this.settings.auto;
         await this.saveData(this.settings);
-        new obsidian.Notice("MarginNote Cards：自动建卡已" + (this.settings.auto ? "打开" : "关闭"), 4000);
+        new obsidian.Notice("MarginNote Studio：自动建卡已" + (this.settings.auto ? "打开" : "关闭"), 4000);
       },
     });
     this.addCommand({
       id: "send-to-excalidraw",
       name: "把勾选的卡片送进脑图（先切到 Excalidraw 画布）",
-      callback: () => this.sendToExcalidraw().catch((e) => { console.error("[pdf-cards]", e); new obsidian.Notice("MarginNote Cards：送脑图出错：" + (e?.message || e), 8000); }),
+      callback: () => this.sendToExcalidraw().catch((e) => { console.error("[pdf-cards]", e); new obsidian.Notice("MarginNote Studio：送脑图出错：" + (e?.message || e), 8000); }),
     });
     this.addCommand({
       id: "refresh-canvas",
       name: "刷新当前脑图里的卡片（先切到 Excalidraw 画布）",
-      callback: () => this.refreshCanvas().catch((e) => { console.error("[pdf-cards]", e); new obsidian.Notice("MarginNote Cards：刷新出错：" + (e?.message || e), 8000); }),
+      callback: () => this.refreshCanvas().catch((e) => { console.error("[pdf-cards]", e); new obsidian.Notice("MarginNote Studio：刷新出错：" + (e?.message || e), 8000); }),
     });
     this.registerEvent(this.app.metadataCache.on("deleted", (file, prev) => { this.onCardDeleted(file, prev).catch((e) => console.error("[pdf-cards]", e)); }));
     this.registerEvent(this.app.workspace.on("active-leaf-change", () => { window.setTimeout(() => { this.flushRemovals().then(() => this.flushSends()).catch((e) => console.error("[pdf-cards]", e)); }, 1500); }));
-    this.addRibbonIcon("send", "MarginNote Cards：把勾选的卡片送进当前脑图", () => this.sendToExcalidraw().catch((e) => { console.error("[pdf-cards]", e); new obsidian.Notice("MarginNote Cards：送脑图出错：" + (e?.message || e), 8000); }));
+    this.addRibbonIcon("send", "MarginNote Studio：把勾选的卡片送进当前脑图", () => this.sendToExcalidraw().catch((e) => { console.error("[pdf-cards]", e); new obsidian.Notice("MarginNote Studio：送脑图出错：" + (e?.message || e), 8000); }));
     this.addCommand({
       id: "open-table",
       name: "打开卡片表",
@@ -292,7 +296,7 @@ class PdfCardsPlugin extends obsidian.Plugin {
         try {
           const f = await this.ensureCardTable();
           if (f && f.extension === "base") await this.app.workspace.getLeaf(true).openFile(f);
-        } catch (e) { console.error("[pdf-cards]", e); new obsidian.Notice("MarginNote Cards：打开卡片表出错：" + (e?.message || e), 6000); }
+        } catch (e) { console.error("[pdf-cards]", e); new obsidian.Notice("MarginNote Studio：打开卡片表出错：" + (e?.message || e), 6000); }
       },
     });
     this.addCommand({
@@ -436,7 +440,7 @@ class PdfCardsPlugin extends obsidian.Plugin {
     }
     const btn = (text, cls, fn) => {
       const b = bar.createDiv({ cls: "pdf-cards-rect-btn " + cls, text });
-      b.addEventListener("pointerup", (e) => { e.stopPropagation(); Promise.resolve(fn()).catch((err) => { console.error("[pdf-cards]", err); new obsidian.Notice("MarginNote Cards：出错：" + (err?.message || err), 6000); }); });
+      b.addEventListener("pointerup", (e) => { e.stopPropagation(); Promise.resolve(fn()).catch((err) => { console.error("[pdf-cards]", err); new obsidian.Notice("MarginNote Studio：出错：" + (err?.message || err), 6000); }); });
     };
     btn("送脑图", "", () => { const f = ed.card.file; this.closeRectEdit(); this.pickCanvasAndSend(f); });
     btn("批注", "", async () => { const f = ed.card.file; this.closeRectEdit(); await this.app.workspace.getLeaf("tab").openFile(f); });
@@ -463,14 +467,14 @@ class PdfCardsPlugin extends obsidian.Plugin {
     const pv = child.getPage(pageNo);
     const view = pv?.pdfPage?.view;
     if (!view) return;
-    if ((pv.viewport?.rotation || 0) % 360 !== 0) { new obsidian.Notice("MarginNote Cards：旋转过的页面暂时不能改框。", 5000); return; }
+    if ((pv.viewport?.rotation || 0) % 360 !== 0) { new obsidian.Notice("MarginNote Studio：旋转过的页面暂时不能改框。", 5000); return; }
     const [vx0, vy0, vx1, vy1] = view, W = vx1 - vx0, H = vy1 - vy0;
     const pct = (k) => parseFloat(el.style[k]) / 100;
     // 框在页面里的位置，用 0~1 的比例记（左、上、右、下）
     const fr = { l: pct("left"), t: pct("top"), r: pct("left") + pct("width"), b: pct("top") + pct("height") };
     const toPdf = (f) => [vx0 + f.l * W, vy1 - f.b * H, vx0 + f.r * W, vy1 - f.t * H];
     const card = this.findRectCard(pdf, pageNo, toPdf(fr));
-    if (!card) { new obsidian.Notice("MarginNote Cards：没找到这个框对应的卡片。", 4000); return; }
+    if (!card) { new obsidian.Notice("MarginNote Studio：没找到这个框对应的卡片。", 4000); return; }
 
     const box = pageEl.createDiv({ cls: "pdf-toolbar pdf-cards-rect-edit" });
     const ed = (this.rectEdit = { box, card, fr });
@@ -499,7 +503,7 @@ class PdfCardsPlugin extends obsidian.Plugin {
         };
         const up = () => {
           h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up);
-          this.commitRect(ed, toPdf(fr)).catch((err) => { console.error("[pdf-cards]", err); new obsidian.Notice("MarginNote Cards：改框出错：" + (err?.message || err), 6000); });
+          this.commitRect(ed, toPdf(fr)).catch((err) => { console.error("[pdf-cards]", err); new obsidian.Notice("MarginNote Studio：改框出错：" + (err?.message || err), 6000); });
         };
         h.addEventListener("pointermove", move); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
       });
@@ -582,12 +586,12 @@ class PdfCardsPlugin extends obsidian.Plugin {
       await ink.load();
       this.ink = ink;
       this.inkSkipped = false;
-      // 设置页里给它换个能和本插件区分开的名字（否则两个标签都叫 MarginNote Cards）
+      // 设置页里给它换个能和本插件区分开的名字（否则两个标签都叫 MarginNote Studio）
       const inkTab = this.app.setting?.pluginTabs?.find((t) => t && t.plugin === ink);
       if (inkTab) {
-        inkTab.id = "pdf-cards-handwriting"; inkTab.name = "MarginNote Cards · 手写";
+        inkTab.id = "pdf-cards-handwriting"; inkTab.name = "MarginNote Studio · 手写";
         const nav = inkTab.navEl;
-        if (nav) { try { nav.dataset.settingId = "pdf-cards-handwriting"; const tt = nav.querySelector(".vertical-tab-nav-item-title"); if (tt) tt.textContent = "MarginNote Cards · 手写"; } catch (e) {} }
+        if (nav) { try { nav.dataset.settingId = "pdf-cards-handwriting"; const tt = nav.querySelector(".vertical-tab-nav-item-title"); if (tt) tt.textContent = "MarginNote Studio · 手写"; } catch (e) {} }
         try { this.app.setting.updatePluginSection?.(); } catch (e) {}
       }
     } catch (e) {
@@ -651,7 +655,7 @@ class PdfCardsPlugin extends obsidian.Plugin {
 
   noticePdfPlusMissing() {
     const frag = createFragment();
-    frag.createSpan({ text: "MarginNote Cards：还缺 PDF++（摘录必需）。" });
+    frag.createSpan({ text: "MarginNote Studio：还缺 PDF++（摘录必需）。" });
     const a = frag.createEl("a", { text: "打开设置向导", attr: { style: "font-weight:600; margin-left:8px; cursor:pointer;" } });
     const notice = new obsidian.Notice(frag, 12000);
     a.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); notice.hide(); this.openWizard(); });
@@ -775,7 +779,7 @@ class PdfCardsPlugin extends obsidian.Plugin {
         await this.app.vault.process(file, (text) => text.split(oldRef).join(newRef));
       }
       if (typed !== want) await this.app.fileManager.processFrontMatter(file, (f) => { f["颜色"] = want; });
-      if (want !== cur) new obsidian.Notice(`MarginNote Cards：颜色改成了${want || "无色"}`, 2500);
+      if (want !== cur) new obsidian.Notice(`MarginNote Studio：颜色改成了${want || "无色"}`, 2500);
     } finally {
       window.setTimeout(() => this.colorBusy.delete(file.path), 800);
     }
@@ -799,7 +803,7 @@ class PdfCardsPlugin extends obsidian.Plugin {
     const sp = parseSubpath(link.subpath);
     if (!sp.page || !sp.kind) return null;            // 只是页码链接，不算摘录
     const pdf = this.app.metadataCache.getFirstLinkpathDest(link.linkpath, "");
-    if (!pdf) { new obsidian.Notice("MarginNote Cards：找不到 PDF：" + link.linkpath, 6000); return null; }
+    if (!pdf) { new obsidian.Notice("MarginNote Studio：找不到 PDF：" + link.linkpath, 6000); return null; }
 
     const key = pdf.path + "#" + link.subpath;
     const now = Date.now();
@@ -821,7 +825,7 @@ class PdfCardsPlugin extends obsidian.Plugin {
     for (const f of this.app.vault.getMarkdownFiles()) {
       if (!f.path.startsWith(root + "/")) continue;
       if (this.app.metadataCache.getFileCache(f)?.frontmatter?.["来源"] === src) {
-        new obsidian.Notice("MarginNote Cards：这一处已经有卡片了：" + f.basename, 4000);
+        new obsidian.Notice("MarginNote Studio：这一处已经有卡片了：" + f.basename, 4000);
         return f;
       }
     }
@@ -860,7 +864,7 @@ class PdfCardsPlugin extends obsidian.Plugin {
   }
 
   async sendToExcalidraw() {
-    const say = (m) => new obsidian.Notice("MarginNote Cards：" + m, 7000);
+    const say = (m) => new obsidian.Notice("MarginNote Studio：" + m, 7000);
     const ea = window.ExcalidrawAutomate;
     if (!ea) { say("没找到 Excalidraw 插件。"); return; }
     ea.reset();
@@ -953,9 +957,9 @@ class PdfCardsPlugin extends obsidian.Plugin {
 
   pickCanvasAndSend(cardFile) {
     const items = this.canvasChoices();
-    if (!items.length) { new obsidian.Notice("MarginNote Cards：库里还没有 Excalidraw 画布，先建一张。", 6000); return; }
+    if (!items.length) { new obsidian.Notice("MarginNote Studio：库里还没有 Excalidraw 画布，先建一张。", 6000); return; }
     new CanvasPicker(this.app, items, (it) => {
-      this.sendCardTo(cardFile, it.file).catch((e) => { console.error("[pdf-cards]", e); new obsidian.Notice("MarginNote Cards：送脑图出错：" + (e?.message || e), 8000); });
+      this.sendCardTo(cardFile, it.file).catch((e) => { console.error("[pdf-cards]", e); new obsidian.Notice("MarginNote Studio：送脑图出错：" + (e?.message || e), 8000); });
     }).open();
   }
 
@@ -970,7 +974,7 @@ class PdfCardsPlugin extends obsidian.Plugin {
       if (ea.targetView && fm) {
         const r = await this.sendCardsToView(ea, [{ file: cardFile, fm }], this.dropPos(view));
         await this.saveData(this.settings);
-        new obsidian.Notice(r.done ? `已送进「${canvasFile.basename}」` + (r.ink ? `，带 ${r.ink} 笔手写` : "") : "MarginNote Cards：这张卡片没能放进去。", 4000);
+        new obsidian.Notice(r.done ? `已送进「${canvasFile.basename}」` + (r.ink ? `，带 ${r.ink} 笔手写` : "") : "MarginNote Studio：这张卡片没能放进去。", 4000);
         return;
       }
     }
@@ -1002,7 +1006,7 @@ class PdfCardsPlugin extends obsidian.Plugin {
         await this.saveData(this.settings);
         if (!cards.length) continue;
         const r = await this.sendCardsToView(ea, cards, this.dropPos(view));
-        if (r.done) new obsidian.Notice(`MarginNote Cards：排队的 ${r.done} 张卡片已放进「${view.file.basename}」。`, 5000);
+        if (r.done) new obsidian.Notice(`MarginNote Studio：排队的 ${r.done} 张卡片已放进「${view.file.basename}」。`, 5000);
       }
     } finally { this.flushingSends = false; }
   }
@@ -1244,13 +1248,13 @@ class PdfCardsPlugin extends obsidian.Plugin {
         this.settings.pendingRemovals = (this.settings.pendingRemovals || []).filter((p) => !mine.includes(p));
       }
       await this.saveData(this.settings);
-      if (removed) new obsidian.Notice("MarginNote Cards：已把删掉的卡片从脑图里一起拿掉。", 4000);
+      if (removed) new obsidian.Notice("MarginNote Studio：已把删掉的卡片从脑图里一起拿掉。", 4000);
     } finally { this.flushing = false; }
   }
 
   /** 命令：把当前画布里的卡片更新成卡片笔记现在的样子（标题、摘录、颜色、框的范围、手写）。卡片已经不在的，从画布删掉。 */
   async refreshCanvas() {
-    const say = (m) => new obsidian.Notice("MarginNote Cards：" + m, 7000);
+    const say = (m) => new obsidian.Notice("MarginNote Studio：" + m, 7000);
     const ea = window.ExcalidrawAutomate;
     if (!ea) { say("没找到 Excalidraw 插件。"); return; }
     ea.reset(); ea.setView("active");
@@ -1345,7 +1349,7 @@ class SetupWizardModal extends obsidian.Modal {
     const el = this.contentEl;
     el.empty();
     el.addClass("pnc-wizard");
-    el.createEl("h2", { text: "MarginNote Cards · 设置向导" });
+    el.createEl("h2", { text: "MarginNote Studio · 设置向导" });
     const p = this.plugin, app = this.app;
 
     const row = (state, title, desc, buttons) => {
@@ -1360,7 +1364,7 @@ class SetupWizardModal extends obsidian.Modal {
           const btn = bar.createEl("button", { text: b.text, cls: b.cta ? "mod-cta" : "" });
           btn.addEventListener("click", async () => {
             btn.disabled = true;
-            try { await b.click(); } catch (e) { console.error("[pdf-cards] wizard", e); new obsidian.Notice("MarginNote Cards：出错：" + (e?.message || e), 6000); }
+            try { await b.click(); } catch (e) { console.error("[pdf-cards] wizard", e); new obsidian.Notice("MarginNote Studio：出错：" + (e?.message || e), 6000); }
             this.render();
           });
         }

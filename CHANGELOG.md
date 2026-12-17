@@ -1,5 +1,10 @@
 # 更新记录
 
+## v0.8.1 — 2026-12-17
+
+- **插件显示名改为 MarginNote Studio**（插件 id 仍是 `pdf-cards`，仓库名、命令前缀不变）。简介也改成 “A MarginNote-style PDF study workflow…” 的说法。市场里 `MarginNote Sync` 已存在、`MarginNote Studio` 没有重名。
+- 默认卡片文件夹跟着改成 `MarginNote Studio`；从没改过设置、旧默认文件夹还在的老用户继续用旧的（`MarginNote Cards` 或 `PDF Cards`）。
+
 ## v0.8.0 — 2026-12-17
 
 - **内置手写。** 把 Inkstone PDF 0.1.5（MIT，作者 Virkiin）连同我们之前打的补丁内嵌进本插件：只装一个插件就有页上手写，不用再单独装 Inkstone，也不用跑补丁脚本。手写设置单独存在 `.obsidian/plugins/pdf-cards/inkstone-data.json`，第一次自动沿用旧 Inkstone 的设置（笔迹文件夹不变，旧笔迹直接能读）。

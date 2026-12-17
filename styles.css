@@ -1176,7 +1176,7 @@ body.is-mobile.ink-finger-scroll .pdf-ink-pen-mode .pdf-container .pdf-plus-sele
 	-webkit-touch-callout: none !important;
 }
 
-/* ---------- 设置向导（MarginNote Cards 自己加的，下面是本插件自己的样式） ---------- */
+/* ---------- 设置向导（MarginNote Studio 自己加的，下面是本插件自己的样式） ---------- */
 .pnc-wizard h2 { margin: 0 0 12px; }
 .pnc-wizard-row { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--background-modifier-border); align-items: flex-start; }
 .pnc-wizard-ico { width: 22px; flex: none; font-size: 16px; line-height: 1.5; }
