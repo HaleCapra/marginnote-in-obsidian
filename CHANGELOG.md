@@ -1,5 +1,9 @@
 # 更新记录
 
+## v0.8.2 — 2026-12-17
+
+- **修复市场审核报错**：manifest 简介里不能出现 “Obsidian” 这个词（自动审查 MANIFEST 错误：“Plugin description must not include the word "Obsidian"”），去掉了简介里的 “for Obsidian:”。功能无变化。
+
 ## v0.8.1 — 2026-12-17
 
 - **插件显示名改为 MarginNote Studio**（插件 id 仍是 `pdf-cards`，命令前缀不变；GitHub 仓库随后改名为 `HaleCapra/marginnote-in-obsidian`，旧地址 `obsidian-pdf-cards` 自动跳转，README 标题改为 “MarginNote Studio (in Obsidian)”）。简介也改成 “A MarginNote-style PDF study workflow…” 的说法。市场里 `MarginNote Sync` 已存在、`MarginNote Studio` 没有重名。
