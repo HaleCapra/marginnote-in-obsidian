@@ -2,7 +2,7 @@
 
 ## v0.8.1 — 2026-12-17
 
-- **插件显示名改为 MarginNote Studio**（插件 id 仍是 `pdf-cards`，仓库名、命令前缀不变）。简介也改成 “A MarginNote-style PDF study workflow…” 的说法。市场里 `MarginNote Sync` 已存在、`MarginNote Studio` 没有重名。
+- **插件显示名改为 MarginNote Studio**（插件 id 仍是 `pdf-cards`，命令前缀不变；GitHub 仓库随后改名为 `HaleCapra/marginnote-in-obsidian`，旧地址 `obsidian-pdf-cards` 自动跳转，README 标题改为 “MarginNote Studio (in Obsidian)”）。简介也改成 “A MarginNote-style PDF study workflow…” 的说法。市场里 `MarginNote Sync` 已存在、`MarginNote Studio` 没有重名。
 - 默认卡片文件夹跟着改成 `MarginNote Studio`；从没改过设置、旧默认文件夹还在的老用户继续用旧的（`MarginNote Cards` 或 `PDF Cards`）。
 
 ## v0.8.0 — 2026-12-17

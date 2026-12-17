@@ -1,4 +1,4 @@
-# MarginNote Studio
+# MarginNote Studio (in Obsidian)
 
 A small Obsidian plugin for a MarginNote-style study workflow where the PDF itself is never modified: **PDF++ excerpts become note cards**, you can **handwrite on the page**, and the cards you pick go into **Excalidraw mind maps**.
 
@@ -6,7 +6,7 @@ Every excerpt you make with **PDF++** — highlighted text, or a dashed rectangl
 
 The automatic excerpt path never reads the clipboard: it takes the text PDF++ hands over when a copy finishes, so it keeps working on iPad, where clipboard writes are often refused. Only the manual command 「从剪贴板建卡」 reads the clipboard, as a fallback.
 
-> The plugin id is `pdf-cards` and the community directory does not allow the word "Obsidian" in plugin names, so the display name is **MarginNote Studio** rather than "MarginNote in Obsidian". It is an independent project, not affiliated with MarginNote.
+> The plugin id is `pdf-cards` and the community directory does not allow the word "Obsidian" in plugin names, so the display name there is **MarginNote Studio**; this GitHub repository is `HaleCapra/marginnote-in-obsidian` ("MarginNote Studio (in Obsidian)"). It is an independent project, not affiliated with MarginNote.
 
 ## Requirements
 
@@ -42,7 +42,7 @@ The plugin interface (commands, menu labels) is in Chinese; the code and this RE
 
 ## Install
 
-Not in the community list yet. Install with [BRAT](https://github.com/TfTHacker/obsidian42-brat): add this repository `HaleCapra/obsidian-pdf-cards`, or download `main.js`, `manifest.json` and `styles.css` from the latest release and put them in `<vault>/.obsidian/plugins/pdf-cards/`.
+Not in the community list yet. Install with [BRAT](https://github.com/TfTHacker/obsidian42-brat): add this repository `HaleCapra/marginnote-in-obsidian`, or download `main.js`, `manifest.json` and `styles.css` from the latest release and put them in `<vault>/.obsidian/plugins/pdf-cards/`.
 
 ## Privacy
 
@@ -64,6 +64,6 @@ MIT. Card notes are plain Markdown; nothing is locked in. The bundled Inkstone P
 - 卡片文件夹默认 `MarginNote Studio`，可在设置里改。
 - 不联网、不上报；自动摘录不读剪贴板（只有手动运行「从剪贴板建卡」时才读）。数据都在库里。
 - 界面（命令名、菜单）是中文的。
-- 插件 id 仍是 `pdf-cards`；社区插件目录不允许插件名里带 “Obsidian”，所以显示名是 MarginNote Studio，而不是「MarginNote in Obsidian」。
+- 插件 id 仍是 `pdf-cards`；社区插件目录不允许插件名里带 “Obsidian”，所以目录里的显示名是 MarginNote Studio；GitHub 仓库叫 `HaleCapra/marginnote-in-obsidian`。
 
 完整更新记录见 `CHANGELOG.md`。
